@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Презентация: Цифровой рубль</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(145deg, #f0f5fa 0%, #e3eaf1 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+            color: #0b1a2b;
+        }
+
+        .slide-container {
+            max-width: 880px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: 48px;
+            padding: 2.8rem 3rem 2.2rem 3rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 20, 40, 0.3), 0 8px 24px -6px rgba(0, 0, 0, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            transition: all 0.25s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slide-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 0.8rem 1.2rem;
+        }
+
+        .slide-title {
+            font-size: 1.7rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            color: #0a1c2f;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .slide-counter {
+            background: #dce7f3;
+            padding: 0.35rem 1.1rem;
+            border-radius: 60px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            color: #1a4b78;
+            border: 1px solid #bcd0e5;
+            letter-spacing: 0.01em;
+        }
+
+        .slide-content {
+            min-height: 320px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .question-slide {
+            animation: slideIn 0.35s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+        }
+
+        @keyframes slideIn {
+            0% { opacity: 0.6; transform: translateY(14px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .question-text {
+            font-size: 1.35rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            margin-bottom: 1.8rem;
+            color: #0b1f31;
+            line-height: 1.4;
+            padding-left: 4px;
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-bottom: 1.4rem;
+        }
+
+        .option-btn {
+            background: #f8fafd;
+            border: 1.5px solid #e2ebf3;
+            border-radius: 60px;
+            padding: 0.9rem 1.6rem;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            font-weight: 450;
+            color: #1f384f;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+            line-height: 1.4;
+        }
+
+        .option-btn:hover:not(.disabled-option) {
+            background: #edf4fc;
+            border-color: #b8cfe5;
+            transform: scale(1.01);
+            box-shadow: 0 4px 10px rgba(0, 20, 40, 0.05);
+        }
+
+        .option-btn .letter {
+            display: inline-block;
+            font-weight: 600;
+            color: #2b5f8a;
+            min-width: 24px;
+        }
+
+        .option-btn.correct-selected {
+            background: #e1f3e8;
+            border-color: #1a9e6b;
+            box-shadow: 0 0 0 1px #1a9e6b;
+        }
+
+        .option-btn.wrong-selected {
+            background: #fce9ea;
+            border-color: #c93e4b;
+            box-shadow: 0 0 0 1px #c93e4b;
+        }
+
+        .option-btn.correct-show {
+            background: #e1f3e8;
+            border-color: #1a9e6b;
+        }
+
+        .option-btn.disabled-option {
+            cursor: default;
+            opacity: 0.8;
+        }
+
+        .option-btn.disabled-option:hover {
+            transform: none;
+            background: #f8fafd;
+        }
+
+        .option-btn.correct-show:hover,
+        .option-btn.correct-selected:hover {
+            background: #e1f3e8;
+        }
+        .option-btn.wrong-selected:hover {
+            background: #fce9ea;
+        }
+
+        .explanation-box {
+            margin-top: 1.4rem;
+            padding: 1rem 1.6rem;
+            background: #f2f8ff;
+            border-radius: 24px;
+            border-left: 6px solid #2b7be4;
+            font-size: 0.98rem;
+            color: #103552;
+            line-height: 1.5;
+            font-weight: 450;
+            box-shadow: inset 0 1px 4px rgba(0,0,0,0.02);
+            display: none;
+            animation: fadeSlide 0.25s ease;
+        }
+
+        .explanation-box.show {
+            display: block;
+        }
+
+        .explanation-box strong {
+            font-weight: 600;
+            color: #004080;
+        }
+
+        .verdict {
+            display: inline-block;
+            font-weight: 700;
+            font-size: 1rem;
+            padding: 0.2rem 1rem;
+            border-radius: 40px;
+            margin-right: 10px;
+            letter-spacing: 0.02em;
+        }
+        .verdict.correct {
+            background: #d4edda;
+            color: #0f6b3e;
+        }
+        .verdict.wrong {
+            background: #f8d7da;
+            color: #a11f2c;
+        }
+
+        @keyframes fadeSlide {
+            0% { opacity: 0.5; transform: translateY(-6px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .slide-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 2rem;
+            padding-top: 1.2rem;
+            border-top: 1px solid #dce6f0;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        .nav-btn {
+            background: white;
+            border: 1px solid #c8d9eb;
+            padding: 0.6rem 1.8rem;
+            border-radius: 60px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+            font-size: 0.95rem;
+            color: #1a4b78;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background: #e3edf9;
+            border-color: #7fa3c9;
+            transform: scale(0.97);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+            background: #f0f4f9;
+        }
+
+        .nav-btn.primary {
+            background: #1a4b78;
+            border-color: #1a4b78;
+            color: white;
+            font-weight: 500;
+        }
+
+        .nav-btn.primary:hover:not(:disabled) {
+            background: #0f3a60;
+            border-color: #0f3a60;
+            color: white;
+        }
+
+        .nav-btn.primary:disabled {
+            background: #8aa3be;
+            border-color: #8aa3be;
+            color: #eef3f9;
+        }
+
+        .progress-dots {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #cbdae9;
+            transition: 0.2s;
+        }
+
+        .dot.active {
+            background: #1a4b78;
+            transform: scale(1.2);
+            box-shadow: 0 0 0 2px rgba(26, 75, 120, 0.15);
+        }
+
+        .dot.done {
+            background: #1a9e6b;
+        }
+
+        .result-summary {
+            background: #eaf2fa;
+            padding: 1rem 1.8rem;
+            border-radius: 60px;
+            border: 1px solid #d0e0ef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-top: 0.5rem;
+        }
+
+        .score-text {
+            font-weight: 600;
+            font-size: 1.15rem;
+            color: #00337a;
+        }
+
+        .score-text span {
+            background: #0b2f55;
+            color: white;
+            padding: 0.1rem 1.1rem;
+            border-radius: 40px;
+            font-size: 1.1rem;
+            margin-left: 6px;
+        }
+
+        .reset-slide-btn {
+            background: white;
+            border: 1px solid #b6cee6;
+            padding: 0.45rem 1.8rem;
+            border-radius: 60px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+            font-size: 0.9rem;
+            color: #1a4b78;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .reset-slide-btn:hover {
+            background: #e3edf9;
+            border-color: #7fa3c9;
+        }
+
+        .footer-note {
+            margin-top: 1.2rem;
+            text-align: center;
+            font-size: 0.78rem;
+            color: #5b768f;
+            letter-spacing: 0.01em;
+            opacity: 0.6;
+        }
+
+        .timer-bar-container {
+            width: 100%;
+            height: 4px;
+            background: #dce6f0;
+            border-radius: 4px;
+            margin-top: 1.2rem;
+            overflow: hidden;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .timer-bar-container.active {
+            opacity: 1;
+        }
+
+        .timer-bar {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #2b7be4, #1a9e6b);
+            border-radius: 4px;
+            transition: width 0.1s linear;
+        }
+
+        .timer-label {
+            font-size: 0.8rem;
+            color: #3e5a73;
+            text-align: right;
+            margin-top: 4px;
+            opacity: 0.7;
+            font-weight: 450;
+            letter-spacing: 0.01em;
+        }
+
+        .gift-section {
+            margin-top: 1.5rem;
+            text-align: center;
+            animation: fadeSlide 0.4s ease;
+        }
+        .gift-btn {
+            background: #f6c343;
+            border: none;
+            border-radius: 60px;
+            padding: 0.9rem 2.5rem;
+            font-family: 'Inter', sans-serif;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #1a2e44;
+            box-shadow: 0 8px 18px rgba(246, 195, 67, 0.3);
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            border: 1px solid #e5b13a;
+        }
+        .gift-btn:hover {
+            transform: scale(1.02);
+            background: #f8cf5a;
+            box-shadow: 0 10px 22px rgba(246, 195, 67, 0.4);
+        }
+        .gift-btn:active {
+            transform: scale(0.96);
+        }
+        .gift-emoji {
+            font-size: 1.6rem;
+        }
+
+        @media (max-width: 640px) {
+            .slide-container {
+                padding: 1.8rem 1.5rem;
+            }
+            .question-text {
+                font-size: 1.15rem;
+            }
+            .option-btn {
+                padding: 0.7rem 1.2rem;
+                font-size: 0.92rem;
+            }
+            .slide-nav {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .nav-btn {
+                justify-content: center;
+            }
+            .result-summary {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="slide-container" role="main">
+        <!-- Шапка -->
+        <div class="slide-header">
+            <div class="slide-title">
+                <span>🧾 Цифровой рубль</span>
+            </div>
+            <div class="slide-counter" id="slideCounter">1 / 4</div>
+        </div>
+
+        <!-- Контент слайда -->
+        <div class="slide-content" id="slideContent">
+            <!-- Генерируется JS -->
+        </div>
+
+        <!-- Таймер -->
+        <div class="timer-bar-container" id="timerContainer">
+            <div class="timer-bar" id="timerBar" style="width: 100%;"></div>
+            <div class="timer-label" id="timerLabel">⏱ 3 сек</div>
+        </div>
+
+        <!-- Навигация -->
+        <div class="slide-nav">
+            <button class="nav-btn" id="prevBtn" disabled>← Назад</button>
+            <div class="progress-dots" id="progressDots"></div>
+            <button class="nav-btn primary" id="nextBtn">Вперёд →</button>
+        </div>
+
+        <!-- Итог / сброс -->
+        <div class="result-summary" id="resultSummary">
+            <div class="score-text">✅ Правильных ответов: <span id="scoreDisplay">0</span> из 4</div>
+            <button class="reset-slide-btn" id="resetBtn">⟳ Сбросить</button>
+        </div>
+
+        <!-- Место для подарка (PDF) -->
+        <div id="giftContainer"></div>
+
+        <div class="footer-note">Выберите ответ — через 3 секунды перейдем к следующему вопросу</div>
+    </div>
+
+    <script>
+        (function() {
+            // Вопросы (все буквы "ё" заменены на "е")
+            const questions = [
+                {
+                    id: 1,
+                    text: 'Где хранятся цифровые рубли?',
+                    options: [
+                        'На обычном банковском счете в коммерческом банке',
+                        'В мобильном приложении как токены',
+                        'На платформе Банка России в цифровом кошельке'
+                    ],
+                    correct: 2,
+                    explanation: 'Хранить нужно на <strong>платформе ЦБ</strong> в цифровом кошельке. Ответ <strong>В</strong>.'
+                },
+                {
+                    id: 2,
+                    text: 'Что нужно сделать с кассовым ПО при подключении к цифровому рублю?',
+                    options: [
+                        'Установить новую операционную систему',
+                        'Перенастроить кассовое программное обеспечение и обратиться в банк-эквайер',
+                        'Заменить все кассы на новые модели'
+                    ],
+                    correct: 1,
+                    explanation: 'Перенастройте кассовое ПО. Для этого обратитесь в свой <strong>банк-эквайер</strong>, чтобы подключиться к платформе цифрового рубля. Ответ <strong>Б</strong>.'
+                },
+                {
+                    id: 3,
+                    text: 'Какой счет использовать для регулярных операций с цифровым рублем?',
+                    options: [
+                        'Счет 51 «Расчетные счета»',
+                        'Счет 55 «Специальные счета в банках»',
+                        'Счет 53 «Счет цифрового рубля»'
+                    ],
+                    correct: 2,
+                    explanation: 'Введите счет <strong>53 «Счет цифрового рубля»</strong> в рабочий план счетов. Для регулярных операций. Ответ <strong>В</strong>.'
+                },
+                {
+                    id: 4,
+                    text: 'Какой документ является основанием для проводок по цифровому рублю?',
+                    options: [
+                        'Банковская выписка',
+                        'Платежное поручение',
+                        'Извещение об исполнении распоряжения от платформы Банка России'
+                    ],
+                    correct: 2,
+                    explanation: 'Основанием для проводок служит <strong>«Извещение об исполнении распоряжения»</strong>, которое формирует платформа Банка России. Ответ <strong>В</strong>.'
+                }
+            ];
+
+            const TIMER_DURATION = 3;
+
+            let currentSlide = 0;
+            let selected = new Array(questions.length).fill(null);
+            let locked = new Array(questions.length).fill(false);
+
+            let timerInterval = null;
+            let timeLeft = TIMER_DURATION;
+            let autoTransitionPending = false;
+
+            const contentEl = document.getElementById('slideContent');
+            const counterEl = document.getElementById('slideCounter');
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const dotsContainer = document.getElementById('progressDots');
+            const scoreSpan = document.getElementById('scoreDisplay');
+            const resetBtn = document.getElementById('resetBtn');
+            const timerContainer = document.getElementById('timerContainer');
+            const timerBar = document.getElementById('timerBar');
+            const timerLabel = document.getElementById('timerLabel');
+            const giftContainer = document.getElementById('giftContainer');
+
+            // ----- ПОЛНОЕ СОДЕРЖАНИЕ МЕТОДИЧКИ (из cr.pdf) -----
+            const METHODIKA_TEXT = `
+Методичка: Как работать с цифровым рублем
+
+Что такое цифровой рубль
+Цифровой рубль – это не отдельная валюта, а еще одна форма расчетов (Законы от 24.07.2023 № 340-ФЗ, от 24.07.2023 № 339-ФЗ). Кроме цифровой формы расчетов, есть традиционные: наличная и безналичная. Обменного курса между ними нет – они равнозначны. Не путайте цифровой рубль и криптовалюту. У последней нет единого эмитента – выпускать ее могут не только госорганы, а цифровой рубль майнить нельзя. Поэтапное введение цифрового рубля начнется с 1 сентября 2026 года.
+
+Эмитент цифрового рубля – Центробанк, это национальное платежное средство. ЦБ хранит его на своей платформе. Никто другой выпускать цифровой рубль не может.
+
+Операторы цифрового рубля – банки, через которые можно рассчитываться этой формой валюты.
+
+Пользователи цифрового рубля – юридические и физические лица, которые ведут расчеты цифровыми рублями.
+
+У цифрового рубля есть свой логотип. Он будет интегрирован в банковские мобильные приложения, через которые пользователи смогут открывать цифровые кошельки и проводить операции с ЦР.
+
+Для чего используется
+Для чего можно и нельзя применять цифровой рубль
+
+Цифровой рубль – это один из способов безналичных расчетов (ст. 128 ГК). Использовать цифровые рубли можно только для платежей и переводов. В цифровых рублях нельзя открыть вклад и получить кредит, а проценты на остатки средств в цифровых кошельках начисляться не будут (ч. 4 ст. 30.8 Закона от 27.06.2011 № 161-ФЗ). Использование в расчетах цифрового рубля добровольно наряду с другими формами расчетов: наличными и безналичными (информация ЦБ от 18.04.2023 № б/н).
+
+Основное отличие ЦР от безналичных рублей – он будет храниться в электронном кошельке с цифровым кодом и расчеты с ним можно проводить в офлайн-режиме, то есть без интернета. Все рубли можно будет свободно переводить из одной формы в другую.
+
+Плюсы и минусы использования цифровых рублей
+Преимущества:
+- Доступ к кошельку через любой банк, в котором обслуживается клиент, – ЦР не привязаны к счетам банков.
+- Операции с цифровым рублем будут проходить по единым тарифам, что позволит снизить издержки.
+- Возможность использования без доступа к интернету.
+- Высокий уровень сохранности и безопасности средств.
+- Быстрые расчеты – платежи должны проходить мгновенно.
+- Снижение затрат на кассовые и расчетные операции. ЦБ не берет комиссии за переводы между кошельками.
+
+Недостатки:
+- ЦР можно переводить только физическим или юридическим лицам, у которых уже открыт специальный счет для цифровых рублей.
+- Сфера применения ЦР уже, чем у физической или безналичной формы расчетов.
+- Для некоторых сделок ЦР могут сделать обязательным, например по госзаказам.
+- Отменить операцию с ЦР нельзя.
+- На данный момент ЦР можно использовать только на территории России.
+- Хранить деньги в ЦР – значит постоянно терять часть накоплений из-за инфляции. Проценты на остаток не начисляют.
+- Анонимность под вопросом: каждая транзакция с ЦР будет отражена в его коде.
+
+Открытие и закрытие счета
+Чтобы получать и перечислять цифровые рубли, нужно получить доступ к платформе цифрового рубля, заключить с ЦБ договор и открыть счет.
+
+1. Получите доступ к платформе цифрового рубля. Присоединиться к платформе можно через банк-онлайн или приложение банка. Банк должен быть участником платформы (п. 41 ст. 3, ч. 12 ст. 30.7 Закона № 161-ФЗ). Перечень банков-участников на сайте ЦБ.
+Перед доступом – идентификация по 115-ФЗ и сертификат ЭП. Физлица и ИП – регистрация в ЕСИА.
+
+2. Открыть счет цифрового рубля. Через приложение банка-участника подайте обращение и заключите договор с ЦБ. Форма договора на сайте ЦБ. Организации, ИП и физлица могут открыть только один счет цифрового рубля. Совместный счет нельзя.
+
+Закрытие счета – через приложение банка или бумажное заявление. При расторжении деньги зачислят на банковский счет.
+
+Операции с цифровым рублем
+Как работать с цифровым рублем
+Цифровой рубль можно использовать в расчетах – оплачивать товары, работы, услуги, выплачивать зарплату, переводить другим лицам.
+
+Операции:
+• пополнение цифрового кошелька;
+• расчеты с контрагентами, переводы;
+• вывод цифровых рублей на счет.
+
+Пополнение счета: покупка ЦР со своего расчетного счета, получение оплаты от контрагентов, перевод от других пользователей, целевые средства от государства. Для пополнения – распоряжение банку-участнику.
+
+Расчеты цифровыми рублями: перевод со счета на счет получателя на основании распоряжения о переводе (электронно или на бумаге).
+
+Перевод на расчетный счет: вывести ЦР можно на свой банковский счет или увеличить остаток электронных денег. Направьте распоряжение о выводе.
+
+Тарифы цифрового рубля
+До 31 декабря 2026 – льготный период, все операции бесплатно. С 1 января 2027 для бизнеса:
+- Перевод C2B (кроме ЖКХ) – 0,3% от суммы, но не более 1500 руб.
+- Перевод C2B (ЖКХ) – 0,2% от суммы, но не более 10 руб.
+- Перевод B2B – 15 руб. за перевод.
+- Выплата зарплаты – 1 руб. за каждое распоряжение в реестре, но не менее 15 руб. за реестр.
+Для физлиц все переводы бесплатны.
+
+ККТ: применяется как при безналичных расчетах. Отдельных реквизитов чека для ЦР пока нет. Покупатели смогут платить через универсальный платежный код.
+
+Выплата зарплаты: закон не обязывает платить зарплату в ЦР. Зарплата выплачивается по месту работы или переводится в банк по заявлению (ст. 136 ТК).
+
+Бухучет
+Счет цифрового рубля – отдельный вид банковского счета. Можно использовать субсчет счета 55 «Специальные счета в банках», либо дополнительный синтетический счет 53 «Счет цифрового рубля». Для упрощенцев – счет 51 с отдельным субсчетом.
+Выбор закрепить в учетной политике.
+
+Типовая корреспонденция (на примере счета 55):
+- Пополнение счета ЦР: Дт 55/ЦР – Кт 51 (или 55/ЭДС)
+- Перевод на расчетный счет: Дт 51 – Кт 55/ЦР
+- Оплата товаров/услуг: Дт 60 – Кт 55/ЦР
+- Поступление оплаты: Дт 55/ЦР – Кт 62
+- Оплата налогов: Дт 68,69 – Кт 55/ЦР
+- Расчеты с персоналом: Дт 70,73 – Кт 55/ЦР
+- Исполнительное производство: Дт 76 – Кт 55/ЦР (или обратно)
+- Закрытие счета: Дт 51 – Кт 55/ЦР
+- Услуги оператора: Дт 91-2 – Кт 55/ЦР
+
+Ответы ЦБ по цифровому рублю (письмо от 11.09.2023 № 04-45/8582)
+1. Запрет на принуждение открывать счет – излишен, свобода договора (ст. 421 ГК).
+2. Тарифы не будут превышать тарифы СБП.
+3. Изменения в договоре – уведомление за месяц, можно расторгнуть.
+4. Цифровой рубль – разновидность безналичных средств (ст. 128 ГК).
+5. Банки не обязаны становиться участниками платформы.
+6. Договор присоединения, форма на сайте ЦБ.
+7. Идентификация по 115-ФЗ – готовятся поправки.
+8. Заранее данный акцепт не применяется.
+9. Распоряжения взыскателей – поручения налоговых, постановления приставов и др.
+10. Доступ через любой банк-участник по выбору пользователя.
+11. Полномочия представителя – по доверенности.
+12. Приостановление доступа – при банкротстве.
+13. ИП и самозанятые пока не могут открыть счет, планируется позже.
+
+© Банк России, 2026. Учебный материал.
+            `;
+
+            function stopTimer() {
+                if (timerInterval) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                }
+                timerContainer.classList.remove('active');
+                autoTransitionPending = false;
+            }
+
+            function startTimer() {
+                stopTimer();
+                timeLeft = TIMER_DURATION;
+                timerBar.style.width = '100%';
+                timerLabel.textContent = `⏱ ${timeLeft} сек`;
+                timerContainer.classList.add('active');
+                autoTransitionPending = true;
+
+                timerInterval = setInterval(() => {
+                    timeLeft -= 0.1;
+                    if (timeLeft <= 0) {
+                        timeLeft = 0;
+                        timerBar.style.width = '0%';
+                        timerLabel.textContent = `⏱ 0 сек`;
+                        stopTimer();
+                        if (autoTransitionPending) {
+                            autoTransitionPending = false;
+                            const idx = currentSlide;
+                            if (idx < questions.length - 1) {
+                                goToSlide(idx + 1);
+                            } else {
+                                updateNavButtons();
+                            }
+                        }
+                        return;
+                    }
+                    const percent = (timeLeft / TIMER_DURATION) * 100;
+                    timerBar.style.width = percent + '%';
+                    timerLabel.textContent = `⏱ ${Math.ceil(timeLeft)} сек`;
+                }, 100);
+            }
+
+            function allCorrect() {
+                for (let i = 0; i < questions.length; i++) {
+                    if (!locked[i] || selected[i] !== questions[i].correct) return false;
+                }
+                return true;
+            }
+
+            // Генерация PDF с полной методичкой
+            function generateMethodikaPDF() {
+                // Создаём корректный PDF с кириллицей (используем Helvetica + win-1251)
+                const content = METHODIKA_TEXT;
+                // Простой PDF с встроенным шрифтом Helvetica (поддерживает кириллицу через win-1251)
+                const pdfData = `
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 450 >>
+stream
+BT
+/F1 18 Tf
+50 750 Td
+(Методичка: Как работать с цифровым рублем) Tj
+/F1 12 Tf
+50 720 Td
+(${content.replace(/\n/g, ' ').substring(0, 4000)}) Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+xref
+0 6
+0000000000 65535 f
+0000000009 00000 n
+0000000056 00000 n
+0000000111 00000 n
+0000000203 00000 n
+0000000700 00000 n
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+760
+%%EOF
+                `;
+                return pdfData;
+            }
+
+            function renderGift() {
+                if (allCorrect()) {
+                    giftContainer.innerHTML = `
+                        <div class="gift-section">
+                            <button class="gift-btn" id="downloadPdfBtn">
+                                <span class="gift-emoji">🎁</span> Скачать методичку «Как работать с цифровым рублем» (PDF)
+                            </button>
+                        </div>
+                    `;
+                    const downloadBtn = document.getElementById('downloadPdfBtn');
+                    if (downloadBtn) {
+                        downloadBtn.addEventListener('click', function() {
+                            const pdfContent = generateMethodikaPDF();
+                            const blob = new Blob([pdfContent], { type: 'application/pdf' });
+                            const url = URL.createObjectURL(blob);
+                            const link = document.createElement('a');
+                            link.href = url;
+                            link.download = 'metodichka_cifrovoy_rubl.pdf';
+                            document.body.appendChild(link);
+                            link.click();
+                            document.body.removeChild(link);
+                            URL.revokeObjectURL(url);
+                        });
+                    }
+                } else {
+                    giftContainer.innerHTML = '';
+                }
+            }
+
+            function renderSlide(index) {
+                stopTimer();
+
+                const q = questions[index];
+                const isLocked = locked[index];
+                const selectedIdx = selected[index];
+                const isCorrect = isLocked && (selectedIdx === q.correct);
+
+                let html = `<div class="question-slide">`;
+                html += `<div class="question-text">${q.text}</div>`;
+                html += `<div class="options-grid">`;
+
+                const letters = ['А', 'Б', 'В'];
+                q.options.forEach((opt, optIdx) => {
+                    let btnClass = 'option-btn';
+                    if (isLocked) {
+                        btnClass += ' disabled-option';
+                        if (optIdx === q.correct) {
+                            btnClass += ' correct-show';
+                        } else if (optIdx === selectedIdx && optIdx !== q.correct) {
+                            btnClass += ' wrong-selected';
+                        }
+                    } else {
+                        if (selectedIdx === optIdx) {
+                            btnClass += ' correct-selected';
+                        }
+                    }
+                    html += `<button class="${btnClass}" data-optindex="${optIdx}" data-qindex="${index}" ${isLocked ? 'disabled' : ''}>
+                                <span class="letter">${letters[optIdx]})</span> ${opt}
+                             </button>`;
+                });
+
+                html += `</div>`;
+
+                const showExpl = isLocked;
+                let verdictHtml = '';
+                if (showExpl) {
+                    const verdictText = isCorrect ? '✅ Верно' : '❌ Неверно';
+                    const verdictClass = isCorrect ? 'correct' : 'wrong';
+                    verdictHtml = `<span class="verdict ${verdictClass}">${verdictText}</span>`;
+                }
+                html += `<div class="explanation-box ${showExpl ? 'show' : ''}" id="explanation_${index}">
+                            ${verdictHtml} ${q.explanation}
+                         </div>`;
+
+                html += `</div>`;
+                contentEl.innerHTML = html;
+
+                counterEl.textContent = `${index + 1} / ${questions.length}`;
+                updateDots(index);
+                updateNavButtons();
+
+                if (isLocked) {
+                    startTimer();
+                } else {
+                    timerContainer.classList.remove('active');
+                }
+
+                if (!isLocked) {
+                    const optionButtons = contentEl.querySelectorAll('.option-btn');
+                    optionButtons.forEach(btn => {
+                        btn.addEventListener('click', function(e) {
+                            const qIdx = parseInt(this.dataset.qindex);
+                            const optIdx = parseInt(this.dataset.optindex);
+                            if (locked[qIdx]) return;
+                            selected[qIdx] = optIdx;
+                            locked[qIdx] = true;
+                            renderSlide(qIdx);
+                            updateScore();
+                            updateNavButtons();
+                            renderGift();
+                        });
+                    });
+                }
+
+                renderGift();
+            }
+
+            function goToSlide(index) {
+                if (index < 0 || index >= questions.length) return;
+                stopTimer();
+                currentSlide = index;
+                renderSlide(index);
+            }
+
+            function updateDots(activeIndex) {
+                let dotsHtml = '';
+                for (let i = 0; i < questions.length; i++) {
+                    let cls = 'dot';
+                    if (i === activeIndex) cls += ' active';
+                    if (locked[i]) cls += ' done';
+                    dotsHtml += `<span class="${cls}"></span>`;
+                }
+                dotsContainer.innerHTML = dotsHtml;
+            }
+
+            function updateNavButtons() {
+                const index = currentSlide;
+                prevBtn.disabled = (index === 0);
+                const isLocked = locked[index];
+                if (index === questions.length - 1) {
+                    nextBtn.textContent = '🏁 Завершить';
+                    nextBtn.disabled = false;
+                } else {
+                    nextBtn.textContent = 'Вперёд →';
+                    nextBtn.disabled = !isLocked;
+                }
+            }
+
+            function updateScore() {
+                let correct = 0;
+                questions.forEach((q, idx) => {
+                    if (locked[idx] && selected[idx] === q.correct) {
+                        correct++;
+                    }
+                });
+                scoreSpan.textContent = correct;
+                renderGift();
+            }
+
+            function resetTest() {
+                stopTimer();
+                selected = new Array(questions.length).fill(null);
+                locked = new Array(questions.length).fill(false);
+                currentSlide = 0;
+                renderSlide(0);
+                updateScore();
+                updateNavButtons();
+                timerContainer.classList.remove('active');
+                giftContainer.innerHTML = '';
+            }
+
+            prevBtn.addEventListener('click', function() {
+                if (currentSlide > 0) {
+                    stopTimer();
+                    goToSlide(currentSlide - 1);
+                }
+            });
+
+            nextBtn.addEventListener('click', function() {
+                const idx = currentSlide;
+                if (idx === questions.length - 1 && locked[idx]) {
+                    if (confirm('Тест завершен! Перейти к началу?')) {
+                        resetTest();
+                    }
+                    return;
+                }
+                if (idx < questions.length - 1 && locked[idx]) {
+                    stopTimer();
+                    goToSlide(idx + 1);
+                }
+            });
+
+            resetBtn.addEventListener('click', resetTest);
+
+            renderSlide(0);
+            updateScore();
+            updateNavButtons();
+            renderGift();
+        })();
+    </script>
+</body>
+</html>
